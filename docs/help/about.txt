@@ -1,0 +1,13 @@
+# TextAnvil [[Version]]
+
+Transform selected text in place.
+
+[[Copyright]]
+
+MIT License. Free to use, copy, and change; see the license text for the terms.
+
+Web site: [[Site]]
+
+Source code and releases: [[Url]]
+
+Built with AutoHotkey v2. Third-party notices are in THIRD-PARTY.md beside the program: the AnyAscii transliteration data (ISC License) and the readability bands from TextStatsAnalyzer.

@@ -1,0 +1,12 @@
+dist/
+tests/results.txt
+TextAnvil.ini
+*.bak
+tests/gui-smoke.txt
+.superpowers/
+examples/TextStatsAnalyzer.ahk
+examples/cfml/whitespace.cfc
+review/
+initial.md
+marketing/
+docs/RELEASING.md

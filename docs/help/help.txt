@@ -1,0 +1,115 @@
+# Opening the menu
+
+TextAnvil waits in the system tray. Three things open its menu:
+
+- The hotkey, [[Hotkeys.Menu]] by default. It opens the menu at the text caret when the program reports one, otherwise at the mouse.
+- The mouse gesture, [[Hotkeys.Gesture]] by default. It opens the menu at the mouse.
+- The tray icon: right-click it and choose Open menu now.
+
+The menu works on the selected text. With nothing selected it works on the clipboard instead, and the title bar says so. If the clipboard is empty too, a tooltip says there is nothing to do.
+
+# Picking an item
+
+Every item has a letter in front of it. Press the letter, or move with the arrow keys and press Enter, or click the item. Left and Right jump between columns. Escape, a click outside the menu, or switching to another window closes it without changing anything. Any other key closes it too, so a stray keystroke never lands in your document.
+
+The result replaces the selection through a paste, and your clipboard is restored afterward. Hold Shift with the letter or the click and the result is typed instead, character by character, for fields that refuse Ctrl+V.
+
+The p row at the bottom toggles protection: with it on, URLs, email addresses, GUIDs, @handles, and #hashtags pass through every transform unchanged.
+
+# The stats column
+
+The right-hand column fills in as the menu opens: Words, Characters, Without spaces, Lines, Sentences, Non-ASCII, Hidden whitespace, URLs, and Emails. Copy stats (letter b) puts those lines on the clipboard. More stats... opens a window with the full set: bytes as UTF-8, paragraphs, unique words, reading time at 230 words per minute, average word and sentence length, the longest word, the Flesch reading ease score, numbers, HTML tags, and every hidden whitespace character by code point. Its buttons copy the figures as text or as a two-column table for a spreadsheet, and fix the hidden whitespace in the current selection.
+
+Sentences end at a period, question mark, or exclamation mark followed by a space. A period followed by a lowercase word, as in "e.g. this", is treated as an abbreviation. Reading ease is an estimate: 90 and up reads as very easy, 60 to 70 as standard, below 30 as very difficult.
+
+Selections above 200,000 characters show words, characters, and lines only, with "large selection" in the warning slot.
+
+# Hidden whitespace
+
+Text copied from spreadsheets, web pages, and chat often carries whitespace that looks like a space but is not one. The usual offender is the no-break space, U+00A0. Excel appends it to cells, browsers insert it, and trim() in ColdFusion and SQL leaves it alone, so a state code of "CA" plus a no-break space is not "CA" and a lookup silently fails.
+
+The stats column warns with "! N unsafe whitespace" whenever the selection holds anything outside the plain space, tab, line feed, and carriage return. The More stats window names each character. Three tiers:
+
+- Plain: space, tab, line feed, carriage return. Trimmed everywhere; never flagged.
+- Trimmed by some: the C0 control characters, next line (U+0085), the no-break space, the Ogham space mark, the en and em quads and spaces, the thin and hair spaces, the line and paragraph separators, the narrow no-break space, the medium mathematical space, and the ideographic space. Whitespace to some runtimes, invisible to trim() in CFML and SQL.
+- Trimmed nowhere: the zero width space, non-joiner, and joiner, the left-to-right and right-to-left marks, the word joiner, the byte order mark, the Mongolian vowel separator, the symbol for space, the blank symbol, the open box, the Braille blank, and the fullwidth digit zero. Nothing trims these.
+
+Fix hidden whitespace (letter f) turns the space-like characters into one plain space each, removes the zero-width and control characters, and turns the fullwidth zero into an ASCII 0. It does not collapse runs of spaces; chain Remove extra spaces for that.
+
+# Pinned mode
+
+Press Ctrl+P, or click the pin in the title bar, and the menu stays open and on top. It stops grabbing keys, so you can type normally, and every click on an item acts on whatever is selected in the active window at that moment. A click with nothing selected does nothing except Type it out, which types the clipboard at the caret. Click the pin again, or the close box, to dismiss it. The stats column shows the figures of the last selection a click acted on.
+
+# Type it out
+
+Type it out (letter j) types the clipboard text into the target character by character, at a human pace with an occasional longer pause. Copy the text first, then open the menu in the field that refuses to paste. It pauses while you hold Ctrl, Shift, Alt, or Win so a character never lands as a shortcut, Escape stops it, and the menu refuses to open again until it is done. Line breaks are typed as spaces unless you change the Type it out settings; TextAnvil never presses Enter for you unless you ask it to.
+
+# Terminals
+
+In terminal windows TextAnvil never sends Ctrl+C, because a terminal with nothing selected reads it as an interrupt. There the clipboard is the input and the result stays on the clipboard for you to paste. Windows Terminal, the console host, PuTTY, and the other usual terminals are listed in the Terminal apps settings; add yours if it is missing. The title bar says "terminal" when this applies.
+
+# Every item
+
+The letter in the menu is assigned automatically: an item takes its preferred letter when free, otherwise the first free letter of its label. The examples show the text before and after.
+
+- upper - UPPERCASE: "Hello, world" -> "HELLO, WORLD"
+- lower - lowercase: "Hello, WORLD" -> "hello, world"
+- sentence - Sentence case: "THIS IS it. really?" -> "This is it. Really?"
+- title - Title Case: "THE BEST OF ME (LIVE)" -> "The Best of Me (Live)"; small words stay lowercase, abbreviations such as DJ and USA stay uppercase, and the lists are yours to edit under Title case words
+- capitalize - Capitalize Each Word: "don't stop-me now" -> "Don't Stop-Me Now"
+- toggle - tOGGLE cASE: "Hello World" -> "hELLO wORLD"
+- camel - camelCase: "Hello big World" -> "helloBigWorld"
+- pascal - PascalCase: "hello big world" -> "HelloBigWorld"
+- snake - snake_case: "XMLParser v2" -> "xml_parser_v2"
+- kebab - kebab-case: "Hello big World" -> "hello-big-world"
+- constant - CONSTANT_CASE: "hello big world" -> "HELLO_BIG_WORLD"
+- slug - URL slug: "Cafe del Mar!" (with an accent on the e) -> "cafe-del-mar"
+- keystring - KeyString: "Hello, World's Cafe" -> "Hello_Worlds_Cafe"
+- ascii - Transliterate to ASCII (AnyAscii): Greek, Cyrillic, CJK, accented letters, and emoji -> readable ASCII
+- asciipunct - Straighten quotes and dashes: curly quotes, em dashes, and the ellipsis character -> plain quotes, hyphens, and three periods
+- striphtml - Strip HTML: "<p>Hi &amp; bye</p>" -> "Hi & bye"
+- whitespace - Collapse whitespace: runs of spaces, tabs, and line breaks -> one space (ASCII whitespace only)
+- spaces - Remove extra spaces: runs of two or more spaces or tabs -> one space, per line; line breaks kept (ASCII whitespace only)
+- fixspaces - Fix hidden whitespace: "CA" plus a no-break space plus "TX" -> "CA TX"; zero-width characters and control characters removed
+- lines - Remove line breaks: line breaks -> spaces
+- trimlines - Trim each line: leading and trailing spaces and tabs removed from every line
+- pseudo - Pseudolocalize: "Abc" -> look-alike accented letters, for testing layouts with foreign text
+- pseudo1 - Pseudolocalize one letter per word: one letter per word gets an accent
+- depseudo - Remove pseudolocalization: the reverse of the two above
+- zerowidth - Insert zero-width spaces: a zero width space between every pair of letters or digits, so a long word can wrap
+- stripzerowidth - Remove zero-width characters: deletes the zero width space, non-joiner, joiner, word joiner, and byte order mark; see Fix hidden whitespace for the full set
+- plain - Paste as plain text: the text unchanged; through the menu that replaces a formatted selection with plain text
+- typeout - Type it out: types the clipboard text into the target character by character; needs no selection
+- copystats - Copy stats: puts the stats column on the clipboard as "Label: value" lines
+- morestats - More stats...: opens the window with the full set of figures
+
+# The ini file
+
+TextAnvil.ini sits next to the program and is created from the built-in defaults on first run. The Settings pages in this window edit it; after a hand edit choose Reload from the tray menu.
+
+- Hotkeys: the menu hotkey and the mouse gesture, in AutoHotkey syntax (^ Ctrl, + Shift, ! Alt, # Win).
+- Behavior: protection, the clipboard fallback, the wait for Ctrl+C, the pause after Ctrl+V, tooltips, opening at the caret, and the quick start.
+- TitleCase: the small words, the always-lowercase and always-uppercase words, and the Roman numerals.
+- Appearance: the theme, graphite, ember, or phosphor.
+- Apps: the window classes and program names treated as terminals.
+- Menu: which groups go in which column, the display order, and the items to hide.
+- TypeOut: the typing pace and what a line break types.
+
+# Command line
+
+textanvil-cli.exe runs the same transforms from scripts and returns an exit code.
+
+- textanvil-cli --type title "SOME TITLE" transforms text; chain ids with commas, as in --type striphtml,title.
+- textanvil-cli --stats "text" prints the full statistics set; with --json the keys are fixed and every count is a number.
+- textanvil-cli --count "text" prints words, characters, and characters without spaces.
+- textanvil-cli --list lists the transform ids.
+- --json wraps any output in a pure-ASCII JSON envelope for ColdFusion and other callers.
+- --exit stops the running tray utility.
+
+# Troubleshooting
+
+- Something went wrong: TextAnvil logs errors to TextAnvil-errors.log in your temp folder (%TEMP%) and shows a balloon instead of a dialog.
+- "The menu hotkey could not be registered": another program owns that key. Pick a different one on the Hotkeys page.
+- The Explorer rename box: TextAnvil never takes focus, so a rename in progress keeps its selection while the menu is open.
+- Clipboard managers: TextAnvil copies the selection and restores your clipboard afterward; a clipboard manager may record the intermediate copy.
+- Nothing happens on the hotkey: TextAnvil may not be running (starting it again replaces any running copy), or another program took the key after TextAnvil started; the Hotkeys page can pick another.

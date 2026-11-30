@@ -1,0 +1,20 @@
+# Welcome to TextAnvil
+
+TextAnvil changes the case, shape, and whitespace of text where it sits: select some text in any program, open the menu, pick an item, and the selection is replaced. It also counts what you selected and warns you about whitespace that will not trim.
+
+## Open the menu
+
+- Keyboard: [[Hotkeys.Menu]]
+- Mouse: [[Hotkeys.Gesture]]
+- Tray icon: right-click it and choose Open menu now
+
+## Use it
+
+- Select text, press the hotkey, and pick an item: press its letter, use the arrow keys and Enter, or click it. Escape closes the menu without changing anything.
+- Pin the menu with Ctrl+P (or the pin in its title bar) and it stays open; every click then acts on whatever is selected at that moment.
+- Hold Shift with any item to type the result character by character instead of pasting it, for fields that refuse Ctrl+V. Type it out (letter j) types whatever is on the clipboard.
+- The Stats column on the right shows words, characters, lines, sentences, and more as the menu opens. A line reading "! N unsafe whitespace" means the selection holds characters such as a no-break space that trim() in ColdFusion and SQL leaves alone; Fix hidden whitespace (letter f) replaces them with plain spaces.
+
+## Where settings live
+
+Everything is in TextAnvil.ini next to the program. Edit it through this window (right-click the tray icon and choose Settings..., or click the ? in the menu's title bar) or by hand; after a hand edit choose Reload from the tray menu. The Help page in this window describes every item.
