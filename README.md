@@ -4,7 +4,7 @@ TextAnvil changes the case and shape of text where it already sits. Select text 
 
 I wrote it because I kept fixing song titles typed in ALL CAPS inside Mp3Tag, and the tool I had been using for that posted the text to a remote API and pasted the answer back. Six steps for one title case. Everything here runs on your own machine, and there is nothing to sign up for or install.
 
-Written in AutoHotkey v2. MIT License. Third-party notices are in `THIRD-PARTY.md`. The project page with screenshots is at https://www.mycfml.com/TextAnvil/ and the source and releases live at https://github.com/JamoCA/TextAnvil/.
+Written in AutoHotkey v2. MIT License. Third-party notices are in `THIRD-PARTY.md`. The project page with screenshots is at https://www.mycfml.com/textanvil/ and the source and releases live at https://github.com/JamoCA/TextAnvil/.
 
 ## Download
 
