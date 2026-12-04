@@ -16,7 +16,7 @@ Test_Config_MenuV2(t) {
 	t.Eq(3, cols.Length)
 	t.Eq("case,code", StrJoin(cols[1], ","))
 	t.Eq("cleanup,special,output", StrJoin(cols[2], ","))
-	t.Eq("list", StrJoin(cols[3], ","))
+	t.Eq("list,align", StrJoin(cols[3], ","))
 	t.Eq("graphite", Config_Get(cfg, "Appearance", "Theme"))
 	t.Eq("space", Config_Get(cfg, "TypeOut", "LineBreaks"))
 	t.Eq("3", Config_Get(cfg, "TypeOut", "SlowEvery"))

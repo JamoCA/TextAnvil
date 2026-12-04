@@ -151,7 +151,7 @@ Test_Lists_NoProtect(t) {
 	t.Eq("http://a.com/x`nhttp://b.com", Transform_Run("upper,dedupe", urls, ctx), "upper still protects the URLs, dedupe sees them as they are")
 	t.Eq("FOO", Transform_Run("upper,dedupe", "foo`nFOO", ctx))
 	for entry in Transforms_Catalog() {
-		if (entry["group"] = "list")
+		if (entry["group"] = "list" || entry["group"] = "align")
 			t.True(!entry["protect"], entry["id"] " runs unprotected")
 		else
 			t.True(entry["protect"], entry["id"] " keeps protection")

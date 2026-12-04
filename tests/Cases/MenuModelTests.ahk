@@ -39,7 +39,7 @@ Test_Menu_PreferredAccelerators(t) {
 	; every item has a key except list items, which are keyed last from what
 	; remains: the first four (the ones most used) get the last four digits
 	for item in items {
-		if (item["group"] != "list")
+		if (item["group"] != "list" && item["group"] != "align")
 			t.True(item["accel"] != "" && item["accel"] != "p", item["id"] " accelerator")
 	}
 	for id in ["sort", "sortnocase", "dedupe", "blanks"]

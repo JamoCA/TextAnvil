@@ -96,6 +96,9 @@ The letter in the menu is assigned automatically: an item takes its preferred le
 - surround - Surround each line (quotes): each non-blank line between the WrapWith and WrapWithEnd settings (double quotes by default)
 - surroundjoin - Surround and join: surround, then join; a quoted list on one line such as "a", "b", "c"
 - hardwrap - Wrap lines at column width: lines longer than the WrapWidth setting (72 by default) are broken at spaces; indentation is kept and short lines are left alone
+- alignall - Align on operator (all columns): lines up the selected lines on = : => += and the other operators in the Align settings, then on the next one, and so on
+- alignfirst - Align on first operator: the same, for the first operator on each line only
+- alignspaces - Align on whitespace columns: makes each word start in the same column on every line; indentation is kept
 - plain - Paste as plain text: the text unchanged; through the menu that replaces a formatted selection with plain text
 - typeout - Type it out: types the clipboard text into the target character by character; needs no selection
 - copystats - Copy stats: puts the stats column on the clipboard as "Label: value" lines

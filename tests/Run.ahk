@@ -29,6 +29,7 @@
 #Include %A_LineFile%\..\..\lib\StatsWindow.ahk
 #Include %A_LineFile%\..\..\lib\Cleanup.ahk
 #Include %A_LineFile%\..\..\lib\Lists.ahk
+#Include %A_LineFile%\..\..\lib\Align.ahk
 #Include %A_LineFile%\..\..\lib\Spaces.ahk
 #Include %A_LineFile%\..\..\lib\Stats.ahk
 #Include %A_LineFile%\..\..\lib\SettingsModel.ahk
@@ -44,6 +45,7 @@
 #Include %A_LineFile%\..\Cases\TitleTests.ahk
 #Include %A_LineFile%\..\Cases\CleanupTests.ahk
 #Include %A_LineFile%\..\Cases\ListsTests.ahk
+#Include %A_LineFile%\..\Cases\AlignTests.ahk
 #Include %A_LineFile%\..\Cases\AnyAsciiTests.ahk
 #Include %A_LineFile%\..\Cases\CodeTests.ahk
 #Include %A_LineFile%\..\Cases\PseudoTests.ahk
@@ -67,6 +69,7 @@ Register_CaseTests(t)
 Register_TitleTests(t)
 Register_CleanupTests(t)
 Register_ListsTests(t)
+Register_AlignTests(t)
 Register_AnyAsciiTests(t)
 Register_CodeTests(t)
 Register_PseudoTests(t)

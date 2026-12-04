@@ -15,8 +15,8 @@ global Gui_Layout_Skipped := []
 ; group "stats"), which Hide cannot remove. Each item is Map(id, label,
 ; group, kind, accel). Accelerators: "p" is reserved; an item takes its
 ; catalog accel if free, else the first free letter or digit of its label,
-; else the first free digit (1-9, then 0), else "". The "list" group is
-; assigned after every other group; see the comment where keys are picked.
+; else the first free digit (1-9, then 0), else "". The "list" and "align"
+; groups are assigned after every other group; see the comment where keys are picked.
 Gui_MenuItems(cfg) {
 	global Gui_MenuItems_Skipped
 	Gui_MenuItems_Skipped := []
@@ -64,7 +64,7 @@ Gui_MenuItems(cfg) {
 			preferred[entry["id"]] := pref
 		}
 	}
-	; Keys are scarce (about 35 for 40+ items), so the list group picks last:
+	; Keys are scarce (about 35 for 40+ items), so the list and align groups pick last:
 	; every other item, the Stats rows included, keeps the key it has always
 	; had, and the list items take what is left in menu order. Any list item
 	; that finds nothing free has no key and is reached with the mouse, the
@@ -72,7 +72,7 @@ Gui_MenuItems(cfg) {
 	accels := Map()
 	for pass in [1, 2] {
 		for entry in shown {
-			if ((entry["group"] = "list") != (pass = 2))
+			if ((entry["group"] = "list" || entry["group"] = "align") != (pass = 2))
 				continue
 			accels[entry["id"]] := preferred.Has(entry["id"]) ? preferred[entry["id"]] : Gui_PickAccel(entry, used)
 		}

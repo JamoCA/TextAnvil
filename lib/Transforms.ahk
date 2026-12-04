@@ -71,6 +71,10 @@ Transforms_Catalog() {
 	Transforms_Register(catalog, "surround", "Surround each line (quotes)", "list", TF_surround, "", false)
 	Transforms_Register(catalog, "surroundjoin", "Surround and join", "list", TF_surroundjoin, "", false)
 	Transforms_Register(catalog, "hardwrap", "Wrap lines at column width", "list", TF_hardwrap, "", false)
+	; --- align --- (protection off, see lib/Align.ahk)
+	Transforms_Register(catalog, "alignall", "Align on operator (all columns)", "align", TF_alignall, "", false)
+	Transforms_Register(catalog, "alignfirst", "Align on first operator", "align", TF_alignfirst, "", false)
+	Transforms_Register(catalog, "alignspaces", "Align on whitespace columns", "align", TF_alignspaces, "", false)
 	; --- output ---
 	Transforms_Register(catalog, "plain", "Paste as plain text", "output", TF_plain, "g")
 	return catalog

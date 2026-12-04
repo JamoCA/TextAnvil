@@ -68,6 +68,10 @@ The `list` group treats the selection as a list with one item per line: sort, re
 
 The menu has nowhere to type a value, so what `join`, `split`, `surround`, `surroundjoin`, and `hardwrap` use comes from the `[Lists]` section of the ini (see below). A value cannot start or end with a space, so write a space as `\s` (also `\t` tab, `\n` line break, `\\` backslash). `Delimiter=\s|\s` gives `a | b | c`, `Delimiter=\s` gives `a b c`, and `Delimiter=;` gives `a;b;c`. `split` uses the same delimiter without its surrounding spaces, so `, ` splits both `a,b` and `a, b`, and a delimiter of only spaces splits at every run of spaces. `WrapWith=(` with `WrapWithEnd=)` gives `(a)`. For a SQL list of strings, run `surroundjoin` with `WrapWith='`.
 
+### Aligning text
+
+The `align` group lines up the selected lines the way the VS Code "Alignment" extension does. `alignall` picks the operator most lines have (from `[Align] Chars`: `:=`, `::`, `===`, `==`, `=>`, `!=`, `<=`, `>=`, `+=`, `-=`, `*=`, `/=`, `->`, `=`, `:`), pads the text on its left so the operators share one column, puts one space after it, then repeats for the next operator on the lines that have one. `alignfirst` does only the first. Lines without that operator, and blank lines, are left alone. Columns count from the start of the line, indentation included (a selection that starts at the first character of its first line loses that line's indentation, so when the other lines are indented the first is treated as indented the same), and `:` and `::` stay against the text on their left (`NoSpaceBefore`). Add your own operators (a `|` or a `,`) to `Chars`; `SpaceBefore` and `SpaceAfter` set the spacing. Alignment assumes a fixed-width font and counts a tab as one character. Align commands, like the list commands, are never protected.
+
 ### Protection
 
 Before any transform runs, URLs, email addresses, GUIDs, @handles, and #hashtags are set aside and put back untouched afterward. So `upper` on `email jane@example.org today` gives `EMAIL jane@example.org TODAY`. Protection is on by default; turn it off in the ini, in the menu, or with `--no-protect` on the command line.
@@ -125,10 +129,10 @@ ClipboardOnlyClasses=CASCADIA_HOSTING_WINDOW_CLASS ConsoleWindowClass PuTTY KiTT
 ClipboardOnlyExes=WindowsTerminal.exe warp.exe wezterm-gui.exe alacritty.exe mintty.exe Tabby.exe Hyper.exe putty.exe kitty.exe MobaXterm.exe ConEmu64.exe ConEmu.exe Termius.exe
 
 [Menu]
-; Which groups go in which column: case, code, cleanup, special, list, output
-Columns=case,code | cleanup,special,output | list
+; Which groups go in which column: case, code, cleanup, special, list, align, output
+Columns=case,code | cleanup,special,output | list,align
 ; Display order; anything not listed is appended within its group
-Items=upper,lower,sentence,title,capitalize,toggle,camel,pascal,snake,kebab,constant,slug,keystring,ascii,asciipunct,striphtml,whitespace,spaces,fixspaces,lines,trimlines,pseudo,pseudo1,depseudo,zerowidth,stripzerowidth,sort,sortnocase,dedupe,blanks,countlines,sortdesc,sortnat,dedupenocase,dupesonly,countdupes,reverse,shuffle,numberlines,join,split,surround,surroundjoin,hardwrap,plain,typeout
+Items=upper,lower,sentence,title,capitalize,toggle,camel,pascal,snake,kebab,constant,slug,keystring,ascii,asciipunct,striphtml,whitespace,spaces,fixspaces,lines,trimlines,pseudo,pseudo1,depseudo,zerowidth,stripzerowidth,sort,sortnocase,dedupe,blanks,countlines,sortdesc,sortnat,dedupenocase,dupesonly,countdupes,reverse,shuffle,numberlines,join,split,surround,surroundjoin,hardwrap,alignall,alignfirst,alignspaces,plain,typeout
 ; Items to leave out
 Hide=
 
@@ -144,6 +148,17 @@ WrapWith="
 WrapWithEnd=
 ; WrapWidth: Wrap lines at column width breaks longer lines at spaces
 WrapWidth=72
+
+[Align]
+; Settings for the align commands. Chars: the operators to align on, space
+; separated; the operator most lines have is used, ties go to the earliest here.
+; Longer operators win over shorter ones that start at the same place.
+Chars=:= :: === == => != <= >= += -= *= /= -> = :
+; NoSpaceBefore: operators that stay against the text on their left (key: value)
+NoSpaceBefore=: ::
+; SpaceBefore and SpaceAfter: spaces around the aligned operator, 0 to 8
+SpaceBefore=1
+SpaceAfter=1
 
 [TypeOut]
 ; Milliseconds per character, and one character in SlowEvery takes the slow range
@@ -206,6 +221,9 @@ LineBreaks=space
 | `surround` | Surround each line (quotes) | each non-blank line, trimmed, between `[Lists] WrapWith` and `WrapWithEnd` (default `"`): `"a"` |
 | `surroundjoin` | Surround and join | `surround`, then `join`: `"a", "b", "c"` |
 | `hardwrap` | Wrap lines at column width | lines longer than `[Lists] WrapWidth` (default 72) are broken at spaces; indentation is kept, short lines and paragraphs are left alone |
+| `alignall` | Align on operator (all columns) | lines up the selected lines on `=`, `:`, `=>`, `+=` and the other operators in `[Align] Chars`, then on the next operator, and so on: `a=1, b=2` / `ccc=3, dd=4` become columns |
+| `alignfirst` | Align on first operator | the same, but only the first operator on each line |
+| `alignspaces` | Align on whitespace columns | every word starts in the same column on every line; indentation is kept |
 | `plain` | Paste as plain text | the text unchanged; through the menu that replaces a formatted selection with plain text |
 
 One menu item is an action rather than a transform. It does not appear in `--list` and the CLI rejects it as a type. The Stats column's two rows, `copystats` (Copy stats) and `morestats` (More stats...), are not catalog items either; they are always present and cannot be hidden. The old `count` item is gone; an ini that still lists it is accepted and the id ignored.
