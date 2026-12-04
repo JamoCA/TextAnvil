@@ -27,6 +27,8 @@
 #Include %A_LineFile%\..\lib\Entities.ahk
 #Include %A_LineFile%\..\lib\Symbols.ahk
 #Include %A_LineFile%\..\lib\Cleanup.ahk
+#Include %A_LineFile%\..\lib\Lists.ahk
+#Include %A_LineFile%\..\lib\Align.ahk
 #Include %A_LineFile%\..\lib\Spaces.ahk
 #Include %A_LineFile%\..\lib\Stats.ahk
 #Include %A_LineFile%\..\lib\SettingsModel.ahk
