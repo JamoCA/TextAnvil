@@ -10,7 +10,7 @@ Register_SweepTests(t) {
 Test_Sweep_Empty(t) {
 	ctx := Ctx_New()
 	for entry in Transforms_Catalog() {
-		t.Eq("", Transform_Run(entry["id"], "", ctx), entry["id"] " on empty")
+		t.Eq(entry["id"] = "countlines" ? "0" : "", Transform_Run(entry["id"], "", ctx), entry["id"] " on empty")
 		Transform_Run(entry["id"], "   `r`n ", ctx)
 	}
 }
@@ -18,7 +18,8 @@ Test_Sweep_Empty(t) {
 Test_Sweep_Crlf(t) {
 	ctx := Ctx_New()
 	for entry in Transforms_Catalog() {
-		if (entry["id"] = "whitespace" || entry["id"] = "lines")
+		; these collapse the text to one line or to a number, or can return nothing
+		if (entry["id"] = "whitespace" || entry["id"] = "lines" || entry["id"] = "join" || entry["id"] = "surroundjoin" || entry["id"] = "countlines" || entry["id"] = "dupesonly")
 			continue
 		out := Transform_Run(entry["id"], "line one`r`nline two", ctx)
 		t.True(InStr(out, "`r`n") > 0, entry["id"] " keeps CRLF")

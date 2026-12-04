@@ -107,7 +107,7 @@ Config_WordSetIn(cfg, section, key) {
 	return set
 }
 
-; Column groups from [Menu] Columns: "case,code | cleanup,special,output"
+; Column groups from [Menu] Columns: "case,code | cleanup,special,output | list"
 ; becomes [["case","code"],["cleanup","special","output"]], lowercase,
 ; trimmed, empties dropped.
 Config_MenuColumns(cfg) {

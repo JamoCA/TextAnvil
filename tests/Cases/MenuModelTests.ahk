@@ -36,10 +36,19 @@ Test_Menu_PreferredAccelerators(t) {
 	t.Eq("j", byId["typeout"]["accel"])
 	t.Eq("b", byId["copystats"]["accel"])
 	t.Eq("u", byId["upper"]["accel"])
-	for item in items
-		t.True(item["accel"] != "" && item["accel"] != "p", item["id"] " accelerator")
+	; every item has a key except list items, which are keyed last from what
+	; remains: the first four (the ones most used) get the last four digits
+	for item in items {
+		if (item["group"] != "list")
+			t.True(item["accel"] != "" && item["accel"] != "p", item["id"] " accelerator")
+	}
+	for id in ["sort", "sortnocase", "dedupe", "blanks"]
+		t.True(Gui_MenuItemAccel(items, id) != "", id " has a key")
+	t.True(Gui_MenuItemAccel(items, "hardwrap") = "", "the last list items have no key")
 	used := Map()
 	for item in items {
+		if (item["accel"] = "")
+			continue
 		t.True(!used.Has(item["accel"]), "duplicate accelerator " item["accel"])
 		used[item["accel"]] := true
 	}
@@ -49,7 +58,9 @@ Test_Menu_PreferredAccelerators(t) {
 Test_Menu_Layout(t) {
 	cfg := Config_Defaults()
 	cols := Gui_Layout(cfg, Gui_MenuItems(cfg))
-	t.Eq(2, cols.Length)
+	t.Eq(3, cols.Length)
+	t.Eq("list", cols[3][1]["group"])
+	t.Eq("sort", cols[3][1]["items"][1]["id"])
 	t.Eq("case", cols[1][1]["group"])
 	t.Eq("code", cols[1][2]["group"])
 	t.Eq("cleanup", cols[2][1]["group"])
@@ -171,6 +182,8 @@ Test_Menu_StatsRows(t) {
 	t.Eq("m", Gui_MenuItemAccel(items, "striphtml"), "Strip HTML keeps m")
 	seen := Map()
 	for item in items {
+		if (item["accel"] = "")
+			continue
 		t.True(!seen.Has(item["accel"]), "duplicate accelerator " item["accel"])
 		seen[item["accel"]] := true
 	}

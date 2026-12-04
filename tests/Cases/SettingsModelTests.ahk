@@ -43,7 +43,7 @@ Test_Settings_MenuRows(t) {
 	ini := Settings_MenuIni(rows)
 	t.Eq(Config_Get(cfg, "Menu", "Items"), ini["Items"])
 	t.Eq("", ini["Hide"])
-	t.Eq("case,code | cleanup,special,output", ini["Columns"])
+	t.Eq("case,code | cleanup,special,output | list", ini["Columns"])
 	cfg := Config_Parse("[Menu]`nItems=title,upper`nHide=toggle`nColumns=case | code,cleanup | special | output`n")
 	rows := Settings_MenuRows(cfg)
 	t.Eq("title", rows[1]["id"])
@@ -51,7 +51,7 @@ Test_Settings_MenuRows(t) {
 	t.True(!rows[6]["shown"] && rows[6]["id"] = "toggle", "hidden item listed in catalog order")
 	ini := Settings_MenuIni(rows)
 	t.Eq("toggle", ini["Hide"])
-	t.Eq("case | code,cleanup | special | output", ini["Columns"])
+	t.Eq("case | code,cleanup | special | output,list", ini["Columns"], "the list group, in no column, joins the last one")
 	t.True(!Settings_MenuTooManyColumns(cfg))
 	t.True(Settings_MenuTooManyColumns(Config_Parse("[Menu]`nColumns=case | code | cleanup | special | output`n")))
 	rows[1]["col"] := 0

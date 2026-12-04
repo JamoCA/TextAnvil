@@ -46,7 +46,7 @@ Terminals are the exception. In cmd, PowerShell, Windows Terminal, Warp, PuTTY, 
 
 ### Using the menu
 
-The menu is three columns under a title bar: two columns of grouped items and a Stats column on the right. Every item has a letter or digit before it: press it and the transform is applied. Up and Down move within a column, Left and Right jump across, Enter applies the highlighted item, and the mouse works too. Escape closes the menu with no change, and so does any other key, a click outside the menu, or switching to another window. While the menu is open, plain keystrokes never reach the text behind it. The footer, `p` with a checkbox and `Protect URLs and emails`, toggles protection for the current session (see below). The title bar carries the anvil icon, a pin, a `?` that opens the Help page, and a close box.
+The menu is four columns under a title bar: three columns of grouped items (the last is the list commands) and a Stats column on the right. Nearly every item has a letter or digit before it: press it and the transform is applied. The menu has only about 35 keys, so the list commands after the first few have none; click them or use the arrow keys and Enter. Up and Down move within a column, Left and Right jump across, Enter applies the highlighted item, and the mouse works too. Escape closes the menu with no change, and so does any other key, a click outside the menu, or switching to another window. While the menu is open, plain keystrokes never reach the text behind it. The footer, `p` with a checkbox and `Protect URLs and emails`, toggles protection for the current session (see below). The title bar carries the anvil icon, a pin, a `?` that opens the Help page, and a close box.
 
 Hold Shift with any item (Shift+click or Shift+letter) and the result is typed into the target character by character instead of pasted. That is for fields that block Ctrl+V. `Type it out` (`j`) types whatever is on the clipboard, as-is: copy the text first, then open the menu in the field that refuses to paste. With text selected, the typed text replaces it; in pinned mode it works with nothing selected and types at the caret. Typing runs at a human pace, 50 to 150 milliseconds per character with an occasional longer pause, and Escape stops it. It pauses while you hold Ctrl, Shift, Alt, or Win, so a character never lands as a shortcut, and the menu refuses to open again until the typing is done. Line breaks are typed as spaces unless you change `LineBreaks` in the ini, because TextAnvil never presses Enter for you.
 
@@ -61,6 +61,12 @@ Click the pin in the title bar, or press Ctrl+P, and the menu stays open as a pa
 Three color themes ship: `graphite` (the default, a neutral dark), `ember` (warm, for when you want the menu to stand out), and `phosphor` (green on near-black). Set `Theme=` under `[Appearance]` in the ini. There is no white theme, on purpose; a white panel popping up over a dark editor at night is a flashlight in the face.
 
 The menu does not take keyboard focus. That is deliberate so it can work inside the Explorer rename box: press F2 on a file, select part of the name, run a transform, and the box should still be open for you to confirm with Enter or back out with Escape. TextAnvil never presses Enter for you. I have verified the paste-back against ordinary edit controls; the rename box is on the hand-check list below and I will update this paragraph once it has been through it.
+
+### List commands
+
+The `list` group treats the selection as a list with one item per line: sort, remove duplicates, remove empty lines, count, reverse, shuffle, number, and turn a list into a comma-separated line and back. Output keeps the input's line breaks (CRLF, LF, or CR) and a trailing line break if there was one. List commands are never protected: URLs and emails are compared and sorted as the text they are. From the command line they chain like any other type, for example `--type trimlines,dedupenocase,sortnocase`.
+
+The menu has nowhere to type a value, so what `join`, `split`, `surround`, `surroundjoin`, and `hardwrap` use comes from the `[Lists]` section of the ini (see below). A value cannot start or end with a space, so write a space as `\s` (also `\t` tab, `\n` line break, `\\` backslash). `Delimiter=\s|\s` gives `a | b | c`, `Delimiter=\s` gives `a b c`, and `Delimiter=;` gives `a;b;c`. `split` uses the same delimiter without its surrounding spaces, so `, ` splits both `a,b` and `a, b`, and a delimiter of only spaces splits at every run of spaces. `WrapWith=(` with `WrapWithEnd=)` gives `(a)`. For a SQL list of strings, run `surroundjoin` with `WrapWith='`.
 
 ### Protection
 
@@ -119,12 +125,25 @@ ClipboardOnlyClasses=CASCADIA_HOSTING_WINDOW_CLASS ConsoleWindowClass PuTTY KiTT
 ClipboardOnlyExes=WindowsTerminal.exe warp.exe wezterm-gui.exe alacritty.exe mintty.exe Tabby.exe Hyper.exe putty.exe kitty.exe MobaXterm.exe ConEmu64.exe ConEmu.exe Termius.exe
 
 [Menu]
-; Which groups go in which column: case, code, cleanup, special, output
-Columns=case,code | cleanup,special,output
+; Which groups go in which column: case, code, cleanup, special, list, output
+Columns=case,code | cleanup,special,output | list
 ; Display order; anything not listed is appended within its group
-Items=upper,lower,sentence,title,capitalize,toggle,camel,pascal,snake,kebab,constant,slug,keystring,ascii,asciipunct,striphtml,whitespace,spaces,fixspaces,lines,trimlines,pseudo,pseudo1,depseudo,zerowidth,stripzerowidth,plain,typeout
+Items=upper,lower,sentence,title,capitalize,toggle,camel,pascal,snake,kebab,constant,slug,keystring,ascii,asciipunct,striphtml,whitespace,spaces,fixspaces,lines,trimlines,pseudo,pseudo1,depseudo,zerowidth,stripzerowidth,sort,sortnocase,dedupe,blanks,countlines,sortdesc,sortnat,dedupenocase,dupesonly,countdupes,reverse,shuffle,numberlines,join,split,surround,surroundjoin,hardwrap,plain,typeout
 ; Items to leave out
 Hide=
+
+[Lists]
+; Settings for the list commands. The ini trims spaces from a value, so write
+; a space as \s (also \t for a tab, \n for a line break, \\ for a backslash).
+; Delimiter: Join, Surround and join, and Split use it. Split matches it without
+; its surrounding spaces, so ",\s" splits "a,b" and "a, b". Try \s|\s or \s.
+Delimiter=,\s
+; WrapWith and WrapWithEnd: what Surround puts around each line. An empty
+; WrapWithEnd repeats WrapWith, so " gives "text"; use ( and ) for (text).
+WrapWith="
+WrapWithEnd=
+; WrapWidth: Wrap lines at column width breaks longer lines at spaces
+WrapWidth=72
 
 [TypeOut]
 ; Milliseconds per character, and one character in SlowEvery takes the slow range
@@ -169,6 +188,24 @@ LineBreaks=space
 | `depseudo` | Remove pseudolocalization | the reverse of the two above |
 | `zerowidth` | Insert zero-width spaces | a U+200B between every pair of letters or digits, in any script (pseudolocalized text included) |
 | `stripzerowidth` | Remove zero-width characters | deletes U+200B, U+200C, U+200D, U+2060, U+FEFF; see Fix hidden whitespace for the full set |
+| `sort` | Sort A-Z | capitals before lowercase (code point order); the sort is stable |
+| `sortnocase` | Sort A-Z (ignore case) | case-insensitive, accent-aware (your Windows locale) |
+| `dedupe` | Remove duplicates | keeps the first of each identical line; exact match, so `a` and `a ` differ |
+| `blanks` | Remove empty lines | drops lines that are empty or only spaces and tabs |
+| `countlines` | Count lines | the whole result is the number of lines |
+| `sortdesc` | Sort Z-A (ignore case) | the reverse of Sort A-Z (ignore case) |
+| `sortnat` | Natural sort | digit runs compare as numbers, as in Windows Explorer: `file2` before `file10` |
+| `dedupenocase` | Remove duplicates (ignore case) | `Apple` and `apple` count as the same line; the first spelling is kept |
+| `dupesonly` | Keep only duplicated lines | lines that occur more than once, each shown once |
+| `countdupes` | Count each line (most first) | `3<TAB>apple` per distinct line, most frequent first; pastes into a spreadsheet as two columns |
+| `reverse` | Reverse line order | last line first |
+| `shuffle` | Shuffle lines | random order; `--seed` makes it repeatable |
+| `numberlines` | Number the lines | `1. first`, `2. second`, ... |
+| `join` | Join lines with delimiter | non-blank lines on one line, separated by `[Lists] Delimiter` (default `, `): `a, b, c` |
+| `split` | Split on delimiter into lines | the reverse of `join`: each item on its own line, trimmed, empties dropped |
+| `surround` | Surround each line (quotes) | each non-blank line, trimmed, between `[Lists] WrapWith` and `WrapWithEnd` (default `"`): `"a"` |
+| `surroundjoin` | Surround and join | `surround`, then `join`: `"a", "b", "c"` |
+| `hardwrap` | Wrap lines at column width | lines longer than `[Lists] WrapWidth` (default 72) are broken at spaces; indentation is kept, short lines and paragraphs are left alone |
 | `plain` | Paste as plain text | the text unchanged; through the menu that replaces a formatted selection with plain text |
 
 One menu item is an action rather than a transform. It does not appear in `--list` and the CLI rejects it as a type. The Stats column's two rows, `copystats` (Copy stats) and `morestats` (More stats...), are not catalog items either; they are always present and cannot be hidden. The old `count` item is gone; an ini that still lists it is accepted and the id ignored.

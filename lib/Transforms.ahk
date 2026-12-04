@@ -52,16 +52,37 @@ Transforms_Catalog() {
 	Transforms_Register(catalog, "depseudo", "Remove pseudolocalization", "special", TF_depseudo)
 	Transforms_Register(catalog, "zerowidth", "Insert zero-width spaces", "special", TF_zerowidth)
 	Transforms_Register(catalog, "stripzerowidth", "Remove zero-width characters", "special", TF_stripzerowidth)
+	; --- list --- (line-based; protection off, see lib\Lists.ahk)
+	Transforms_Register(catalog, "sort", "Sort A-Z", "list", TF_sort, "", false)
+	Transforms_Register(catalog, "sortnocase", "Sort A-Z (ignore case)", "list", TF_sortnocase, "", false)
+	Transforms_Register(catalog, "dedupe", "Remove duplicates", "list", TF_dedupe, "", false)
+	Transforms_Register(catalog, "blanks", "Remove empty lines", "list", TF_blanks, "", false)
+	Transforms_Register(catalog, "countlines", "Count lines", "list", TF_countlines, "", false)
+	Transforms_Register(catalog, "sortdesc", "Sort Z-A (ignore case)", "list", TF_sortdesc, "", false)
+	Transforms_Register(catalog, "sortnat", "Natural sort", "list", TF_sortnat, "", false)
+	Transforms_Register(catalog, "dedupenocase", "Remove duplicates (ignore case)", "list", TF_dedupenocase, "", false)
+	Transforms_Register(catalog, "dupesonly", "Keep only duplicated lines", "list", TF_dupesonly, "", false)
+	Transforms_Register(catalog, "countdupes", "Count each line (most first)", "list", TF_countdupes, "", false)
+	Transforms_Register(catalog, "reverse", "Reverse line order", "list", TF_reverse, "", false)
+	Transforms_Register(catalog, "shuffle", "Shuffle lines", "list", TF_shuffle, "", false)
+	Transforms_Register(catalog, "numberlines", "Number the lines", "list", TF_numberlines, "", false)
+	Transforms_Register(catalog, "join", "Join lines with delimiter", "list", TF_join, "", false)
+	Transforms_Register(catalog, "split", "Split on delimiter into lines", "list", TF_split, "", false)
+	Transforms_Register(catalog, "surround", "Surround each line (quotes)", "list", TF_surround, "", false)
+	Transforms_Register(catalog, "surroundjoin", "Surround and join", "list", TF_surroundjoin, "", false)
+	Transforms_Register(catalog, "hardwrap", "Wrap lines at column width", "list", TF_hardwrap, "", false)
 	; --- output ---
 	Transforms_Register(catalog, "plain", "Paste as plain text", "output", TF_plain, "g")
 	return catalog
 }
 
-; Ordered catalog: Array of Map(id, label, group, kind, accel, fn).
-;   kind  - always "transform" here; Actions.ahk registers kind "action"
-;   accel - preferred menu accelerator letter, "" to take the label's first free letter
-Transforms_Register(catalog, id, label, group, fn, accel := "") {
-	catalog.Push(Map("id", id, "label", label, "group", group, "kind", "transform", "accel", accel, "fn", fn))
+; Ordered catalog: Array of Map(id, label, group, kind, accel, fn, protect).
+;   kind    - always "transform" here; Actions.ahk registers kind "action"
+;   accel   - preferred menu accelerator letter, "" to take the label's first free letter
+;   protect - false for transforms that compare or reorder whole lines, which
+;             must see the real URLs and emails rather than placeholders
+Transforms_Register(catalog, id, label, group, fn, accel := "", protect := true) {
+	catalog.Push(Map("id", id, "label", label, "group", group, "kind", "transform", "accel", accel, "fn", fn, "protect", protect))
 }
 
 ; id -> entry lookup, case-insensitive on id.
@@ -95,7 +116,8 @@ Transform_Apply(id, text, ctx) {
 }
 
 ; Run a comma-separated chain of transforms left to right, with protection
-; applied once around the whole chain when ctx["protect"] is true. Every id
+; applied once around each run of protectable transforms when ctx["protect"]
+; is true (list transforms are never protected). Every id
 ; is validated before anything runs.
 Transform_Run(typeList, text, ctx) {
 	ids := []
@@ -108,16 +130,23 @@ Transform_Run(typeList, text, ctx) {
 		throw Error("No transform type given")
 	for id in ids
 		Transforms_Get(id)
-	tokens := []
-	if (ctx["protect"]) {
+	; Protection wraps each run of consecutive transforms that want it; a
+	; transform with protect off (the list group) runs on the real text.
+	i := 1
+	while (i <= ids.Length) {
+		if (!ctx["protect"] || !Transforms_Get(ids[i])["protect"]) {
+			text := Transform_Apply(ids[i], text, ctx)
+			i += 1
+			continue
+		}
 		tk := Protect_Tokenize(text)
 		text := tk["text"]
-		tokens := tk["tokens"]
+		while (i <= ids.Length && Transforms_Get(ids[i])["protect"]) {
+			text := Transform_Apply(ids[i], text, ctx)
+			i += 1
+		}
+		text := Protect_Restore(text, tk["tokens"])
 	}
-	for id in ids
-		text := Transform_Apply(id, text, ctx)
-	if (tokens.Length)
-		text := Protect_Restore(text, tokens)
 	return text
 }
 
