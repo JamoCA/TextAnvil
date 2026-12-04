@@ -28,7 +28,7 @@ Test_Lists_Sort(t) {
 	out := Transform_Run("sort", big, ctx)
 	prev := ""
 	for line in StrSplit(RTrim(out, "`n"), "`n") {
-		t.True(prev <= line, "sorted order at " line)
+		t.True(StrCompare(prev, line, true) <= 0, "sorted order at " line)
 		prev := line
 	}
 }

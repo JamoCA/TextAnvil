@@ -113,7 +113,7 @@ Test_Menu_KeyMap(t) {
 	; Shift variants: a shifted accelerator types the result, a shifted stray
 	; key closes the menu instead of typing a capital letter over the selection
 	t.Eq("type:upper", keys["+u"])
-	t.Eq("close", keys["+q"])
+	t.Eq("close", keys["+Tab"])
 	t.Eq("close", keys["+Space"])
 	t.Eq("close", keys["+BackSpace"])
 	t.Eq("close", keys["+p"], "Shift+P is a stray key, not the protect toggle")

@@ -167,15 +167,15 @@ Lists_Reverse(lines) {
 
 ; Fisher-Yates with the seedable Rng, so --seed reproduces a shuffle.
 TF_shuffle(text, ctx) {
-	rng := Rng(ctx["seed"])
-	return Lists_Each(text, (lines) => Lists_Shuffle(lines, rng))
+	gen := Rng(ctx["seed"])
+	return Lists_Each(text, (lines) => Lists_Shuffle(lines, gen))
 }
 
-Lists_Shuffle(lines, rng) {
+Lists_Shuffle(lines, gen) {
 	out := lines.Clone()
 	i := out.Length
 	while (i >= 2) {
-		j := rng.Next(1, i)
+		j := gen.Next(1, i)
 		held := out[i]
 		out[i] := out[j]
 		out[j] := held
